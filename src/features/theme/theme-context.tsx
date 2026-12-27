@@ -1,30 +1,48 @@
 'use client'
 
-import { createContext, useContext, useState, type ReactNode } from 'react'
-
-type Theme = 'light' | 'dark'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react'
+import type { Theme } from './theme'
+import {
+  applyTheme,
+  getServerSnapshot,
+  getSnapshot,
+  setTheme,
+  subscribe,
+} from './theme-store'
 
 type ThemeContextValue = {
   theme: Theme
+  setTheme: (theme: Theme) => void
   toggleTheme: () => void
 }
 
-// 1. The context
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
-// 2. The Provider
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  // 3. The state
-  const [theme, setTheme] = useState<Theme>('light')
+  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
-  // 4. The toggle. The updater form always gets the latest value.
-  function toggleTheme() {
-    setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
-  }
+  // In development, Strict Mode may clear the attribute set by the script.
+  // In production, this just reasserts the value already there.
+  useLayoutEffect(() => applyTheme(getSnapshot()), [])
 
-  return (
-    <ThemeContext value={{ theme, toggleTheme }}>{children}</ThemeContext>
+  const toggleTheme = useCallback(() => {
+    setTheme(getSnapshot() === 'dark' ? 'light' : 'dark')
+  }, [])
+
+  const value = useMemo(
+    () => ({ theme, setTheme, toggleTheme }),
+    [theme, toggleTheme],
   )
+
+  return <ThemeContext value={value}>{children}</ThemeContext>
 }
 
 export function useTheme() {
