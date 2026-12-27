@@ -1,6 +1,6 @@
 # Context API in Next.js
 
-Code for the article "Context API no Next.js: é encanamento, não caixa d'água", published in Portuguese on the blog Notas de Campo.
+Code for the article "Context API no Next.js: é encanamento, não caixa d'água", published in Portuguese on the blog psilva1982.dev.
 
 A light and dark theme that survives a page reload, the current user, notifications and a cart, each in its own context. It uses Next.js 16.5, React 19.3 and TypeScript, with the App Router.
 
